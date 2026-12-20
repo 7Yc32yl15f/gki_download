@@ -75,5 +75,4 @@ jobs:
           path: |
             out_dist/*.tar.xz
             out_dist/Makefile
-            out_dist/BUILD.bazel
           if-no-files-found: warn
