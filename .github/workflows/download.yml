@@ -19,6 +19,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      kernelfile: ${{ steps.create_tar.outputs.kernelfile }}
     steps:
 
       - name: 释放磁盘空间
@@ -55,6 +57,7 @@ jobs:
           /tmp/repo sync -c -j$(nproc --all) --no-tags --optimized-fetch --prune
 
       - name: 收集产物
+        id: create_tar
         run: |
           cd kernel_workspace
           mkdir -p ${{ github.workspace }}/out_dist
@@ -67,8 +70,10 @@ jobs:
           tar -Jcf block.tar.xz common/block
           tar -Jcf ipc.tar.xz common/ipc
           sudo mv ./*.tar.xz ${{ github.workspace }}/out_dist
+          kernelfile=gki-kernel-${{ github.event.inputs.kernel_branch }}.zip
+          echo "kernelfile=$kernelfile" >> $GITHUB_OUTPUT
 
-      - name: 上传内核产物 (Image / boot.img / 模块)
+      - name: 上传文件
         uses: actions/upload-artifact@v4
         with:
           name: gki-kernel-${{ github.event.inputs.kernel_branch }}
@@ -76,3 +81,29 @@ jobs:
             out_dist/*.tar.xz
             out_dist/Makefile
           if-no-files-found: warn
+
+  release:
+    needs: build
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      packages: write
+      actions: read
+      
+    steps:
+      - name: 下载压缩包
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.kernelfile }}
+          path: ./source_zip
+          skip-decompress: true
+         
+      - name: 创建发布
+        id: create_release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.event.inputs.kernel_branch }}" \
+            --repo "${{ github.repository }}" \
+            --title "source_file-${{ github.event.inputs.kernel_branch }}" \
+            source_tar/AnyKernel3_*.zip
