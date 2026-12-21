@@ -63,7 +63,7 @@ jobs:
           mkdir -p ${{ github.workspace }}/out_dist
           cd common
           tar -Jcf kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz ./arch/arm64/configs/ ./fs/ ./security/ ./kernel/ ./block/ ./ipc/ ./include/ ./lib/ ./Makefile
-          sudo mv kernelfile.tar.xz ${{ github.workspace }}/out_dist
+          sudo mv kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz ${{ github.workspace }}/out_dist
           cd ${{ github.workspace }}/out_dist
           kernelfile=kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz
           echo "kernelfile=$kernelfile" >> $GITHUB_OUTPUT
