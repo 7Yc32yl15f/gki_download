@@ -96,7 +96,7 @@ jobs:
 
       - name: 重命名
         run: |
-          rename source_tar/kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz.zip source_tar/kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz
+          mv source_tar/kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz.zip source_tar/kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz
 
       - name: 创建发布
         id: create_release
