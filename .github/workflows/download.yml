@@ -106,4 +106,4 @@ jobs:
           gh release create "${{ github.event.inputs.kernel_branch }}" \
             --repo "${{ github.repository }}" \
             --title "source_file-${{ github.event.inputs.kernel_branch }}" \
-            source_tar/AnyKernel3_*.zip
+            source_zip/gki-kernel-${{ github.event.inputs.kernel_branch }}.zip
