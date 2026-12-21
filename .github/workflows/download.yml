@@ -86,14 +86,7 @@ jobs:
       actions: read
       
     steps:
-      - name: 下载压缩包
-        uses: actions/download-artifact@v8
-        with:
-          name: ${{ needs.build.outputs.kernelfile }}
-          archive: false
-          path: ./source_tar
-          skip-decompress: true
-         
+
       - name: 创建发布
         id: create_release
         env:
@@ -102,4 +95,4 @@ jobs:
           gh release create "${{ github.event.inputs.kernel_branch }}" \
             --repo "${{ github.repository }}" \
             --title "source_file-${{ github.event.inputs.kernel_branch }}" \
-            source_tar/kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz
+            ${{ github.workspace }}/out_dist/kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz
