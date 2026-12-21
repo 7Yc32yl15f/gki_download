@@ -90,6 +90,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: ${{ needs.build.outputs.kernelfile }}
+          archive: false
           path: ./source_tar
           skip-decompress: true
          
