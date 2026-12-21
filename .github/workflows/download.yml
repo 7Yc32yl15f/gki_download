@@ -61,25 +61,19 @@ jobs:
         run: |
           cd kernel_workspace
           mkdir -p ${{ github.workspace }}/out_dist
-          cp common/Makefile ${{ github.workspace }}/out_dist
-          tar -Jcf configs.tar.xz common/arch/arm64/configs
-          tar -Jcf proc.tar.xz common/fs/proc
-          tar -Jcf fs.tar.xz common/fs
-          tar -Jcf security.tar.xz common/security
-          tar -Jcf kernel.tar.xz common/kernel
-          tar -Jcf block.tar.xz common/block
-          tar -Jcf ipc.tar.xz common/ipc
-          sudo mv ./*.tar.xz ${{ github.workspace }}/out_dist
-          kernelfile=gki-kernel-${{ github.event.inputs.kernel_branch }}.zip
+          cd common
+          tar -Jcf kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz ./arch/arm64/configs ./fs/ ./security/ ./kernel/ ./block/ ./ipc/ ./include/ ./lib/ ./Makefile
+          sudo mv kernelfile.tar.xz ${{ github.workspace }}/out_dist
+          cd ${{ github.workspace }}/out_dist
+          kernelfile=kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz
           echo "kernelfile=$kernelfile" >> $GITHUB_OUTPUT
+          cd ..
 
       - name: 上传文件
         uses: actions/upload-artifact@v4
         with:
-          name: gki-kernel-${{ github.event.inputs.kernel_branch }}
           path: |
-            out_dist/*.tar.xz
-            out_dist/Makefile
+            ${{ github.workspace }}/out_dist/kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz
           if-no-files-found: warn
 
   release:
@@ -95,7 +89,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: ${{ needs.build.outputs.kernelfile }}
-          path: ./source_zip
+          path: ./source_tar
           skip-decompress: true
          
       - name: 创建发布
@@ -106,4 +100,4 @@ jobs:
           gh release create "${{ github.event.inputs.kernel_branch }}" \
             --repo "${{ github.repository }}" \
             --title "source_file-${{ github.event.inputs.kernel_branch }}" \
-            source_zip/gki-kernel-${{ github.event.inputs.kernel_branch }}.zip
+            source_tar/kernelfile-${{ github.event.inputs.kernel_branch }}.tar.xz
