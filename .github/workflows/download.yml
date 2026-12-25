@@ -8,9 +8,19 @@ on:
         required: false
         default: 'https://android.googlesource.com/kernel/common'
       kernel_branch:
-        description: '内核源码仓库分支 (例如 common-android14-6.1 / common-android15-6.6)'
+        description: '内核源码仓库分支'
         required: true
-        default: 'android13-5.15'
+        type: choice
+        default: 'common-android14-6.1'
+        options:
+          - 'common-android12-5.10'
+          - 'common-android13-5.10'
+          - 'common-android13-5.15'
+          - 'common-android14-5.15'
+          - 'common-android14-6.1'
+          - 'common-android15-6.6'
+          - 'common-android16-6.12'
+          - 'common-android17-6.18'
       defconfig:
         description: '配置文件名称 (位于 arch/arm64/configs/ 下)'
         required: true
